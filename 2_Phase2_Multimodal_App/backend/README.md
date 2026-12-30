@@ -1,83 +1,96 @@
 # Backend (FastAPI)
 
-Decision-support prototype, **not a diagnostic device**. No authentication: run it locally only, and never upload
-real patient data or identifiers.
+The Phase 2 API validates uploads, routes studies to the available modality-specific models and assembles structured reports. It is a research prototype, **not a diagnostic device**.
 
-```bash
+**Security boundary:** the service has no authentication. Run it locally only. Do not upload real patient records, identifiers or scans.
+
+## Run
+
+Run commands from `2_Phase2_Multimodal_App/` (the Phase 2 project root):
+
+```powershell
 pip install -r requirements.txt
-uvicorn backend.main:app --reload        # from the repository root; docs at http://127.0.0.1:8000/docs
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
+The web UI is served from `frontend/dist` when it has been built. The Windows `run.bat` launcher handles environment setup, model downloads and the frontend build. API docs are available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+
+## API
 
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/studies` | Upload one file: form fields `file`, `modality` (`CT`, `XRAY`, `MRI`, `ULTRASOUND`), `patient_ref`, optional `scan_date` (YYYY-MM-DD) |
-| POST | `/patients/{patient_ref}/analyze` | Run the matching model on every study and build a report; optional JSON body `{\"clinical_context\": \"...\"}` (max 5,000 chars) |
-| GET | `/reports/{report_id}` | The combined report as JSON; `?format=text` for plain text |
+| POST | `/patients/{patient_ref}/analyze` | Run the matching model on every study and build a report; optional JSON body `{"clinical_context": "..."}` (max 5,000 chars) |
+| GET | `/reports/{report_id}` | Combined report as JSON; use `?format=text` for plain text |
 | GET | `/studies/{study_id}/heatmap.png` | Grad-CAM image linked from `evidence.heatmap` |
 | GET | `/health` | Liveness check |
-| GET | `/` | The web app, if `frontend/dist` has been built (`run.bat` does this) |
+| GET | `/` | Web app, if `frontend/dist` has been built |
 
 ## Uploads
 
-| Modality | Accepted | Model |
+| Modality | Accepted input | Model |
 |---|---|---|
 | `XRAY` | PNG, JPEG (≤ 10 MB, ≤ 16 MP), single-frame DICOM (≤ 50 MB) | `models/xray` |
 | `CT` | PNG, JPEG, single-frame DICOM | `models/ct` |
 | `MRI` | End-diastole 3D volume `.nii`/`.nii.gz` (≤ 50 MB), or PNG/JPEG/DICOM of its middle slice | `models/mri` |
-| `ULTRASOUND` | MP4 or WebM clip (≤ 100 MB) | none yet: stored and reported as "in development" |
+| `ULTRASOUND` | MP4 or WebM clip (≤ 100 MB) | No model yet; stored and reported as "in development" |
 
-**DICOM** is converted to an 8-bit PNG on upload (rescale slope/intercept, then the file's window, or the
-0.5-99.5 percentile range; MONOCHROME1 inverted) and **only the PNG is stored**: the header, which can hold names,
-IDs and dates, is never written to disk. Its `StudyDate` becomes the scan date if none was entered. A DICOM whose
-Modality tag contradicts the chosen modality, a multi-frame DICOM or an unsupported compression is refused.
-The models were trained on PNG/JPEG exports, so a DICOM conversion can differ from those and change the output.
+**DICOM:** files are converted to an 8-bit PNG on upload (rescale slope/intercept, then the file's window or the 0.5–99.5 percentile range; MONOCHROME1 inverted). Only the PNG is stored; the DICOM header is not written to disk. Its `StudyDate` becomes the scan date if none was entered. A DICOM whose Modality tag contradicts the chosen modality, a multi-frame DICOM or unsupported compression is refused. The models were trained on PNG/JPEG exports, so DICOM conversion can differ from training inputs and change the output.
 
-**scan_date** orders studies in the report and drives the change labels (New / Stable / ...). Future or invalid dates
-are refused (422).
+**scan_date** orders studies in the report and drives change labels. Future or invalid dates are refused (422).
 
-The file type is read from the content, not the name. `patient_ref` must match `^[A-Za-z0-9._-]{1,64}$`; use a
-pseudonym. Errors: 413 too large, 415 wrong type for the modality, 400 unreadable file or a 4D MRI volume,
-422 bad form fields.
+The file type is read from content, not the name. `patient_ref` must match `^[A-Za-z0-9._-]{1,64}$`; use a random pseudonym, never a real patient identifier. Errors include 413 (too large), 415 (wrong type), 400 (unreadable file or 4D MRI volume) and 422 (invalid form fields).
 
-## Findings JSON (one per study, from `backend/router.py`)
+## Findings JSON
+
+One result per study is assembled in `backend/router.py`. A simplified example:
 
 ```json
 {
-  "study_id": "2d8a…",
+  "study_id": "generated-id",
   "patient_ref": "DEMO-1",
   "modality": "CT",
   "findings": [
-    {"id": "2d8a…-1", "code": "large.cell.carcinoma", "probability": 0.9985,
-     "status": "positive",
-     "evidence": {"heatmap": "/studies/2d8a…/heatmap.png",
-                  "location": {"region": "upper centre", "area_percent": 15.1, "centre_xy": [0.52, 0.21]}}}
+    {
+      "id": "generated-id-1",
+      "code": "large.cell.carcinoma",
+      "probability": 0.9985,
+      "status": "positive",
+      "evidence": {
+        "heatmap": "/studies/generated-id/heatmap.png",
+        "location": {
+          "region": "upper centre",
+          "area_percent": 15.1,
+          "centre_xy": [0.52, 0.21]
+        }
+      }
+    }
   ],
-  "model_version": "ct/densenet121_v2@sha256:68ff4b756801"
+  "model_version": "ct/model-name@sha256:..."
 }
 ```
 
-* Findings: the model's top class, plus any other class with probability ≥ 0.20.
-* `status`: for the top class with probability ≥ 0.80, `positive` (an abnormal class) or `negative` (the normal
-  class: NORMAL, normal, NOR); everything else is `uncertain` ("uncertain, refer to doctor").
-* `evidence.heatmap`: Grad-CAM for the top class; `null` for the other findings.
-* `evidence.location`: where the Grad-CAM is strongest (centre of the area above 50% of its maximum), as one of 9
-  image regions plus the highlighted share of the image. It is image left/right, not the patient's side, and where
-  the model looked, not a measured lesion position.
-* `model_version`: modality, architecture or weights name, and the first 12 hex digits of the weights' SHA256.
-
-If a model cannot run (for example its weights are not trained yet), the study is listed as
-`{"status": "not_analysed", "reason": …}` and the report says so; the request does not fail. Model errors are
-logged and reported with a generic reason.
+- Findings include the model's top class and any other class with probability at least 0.20.
+- For the top class, probability at least 0.80 yields `positive` for an abnormal class or `negative` for the model's normal class. Other cases are `uncertain`.
+- `evidence.heatmap` is the Grad-CAM for the top class; it is null for other findings.
+- `evidence.location` describes the strongest image-space Grad-CAM region. It is not the patient's anatomical side or a measured lesion location.
+- If a model cannot run (for example, its weights are unavailable), the study is returned as `not_analysed`; the request does not fabricate a prediction.
 
 ## Storage
 
-Uploads, heatmaps, findings and reports are files under `var/` (gitignored; set `BACKEND_DATA_DIR` to move it).
-All IDs are generated by the server, so client input never becomes a file path.
+Uploads, heatmaps, findings and reports are stored under `var/` by default. Set `BACKEND_DATA_DIR` to move the data directory. IDs are generated by the server and client input is not used as a file path. Treat all stored reports and extracted context as sensitive health-related information.
 
 ## Tests
 
-```bash
+From the Phase 2 project root:
+
+```powershell
 pip install -r requirements-dev.txt
-python -m pytest                       # stub models, no weights needed
+python -m pytest
+```
+
+Real CT/X-ray integration checks may require model weights and sample images. Example:
+
+```powershell
 CT_SAMPLE_IMAGE=path/to/ct_slice.png XRAY_SAMPLE_IMAGE=path/to/xray.jpeg python -m pytest tests/test_real_ct.py
 ```
