@@ -79,7 +79,7 @@ For frontend development, start the backend in one terminal and run `npm ci && n
 
 ## BioBERT and clinical context
 
-The default checkpoint is [`Umesh/biobert-finetuned-ncbi`](https://huggingface.co/Umesh/biobert-finetuned-ncbi), a disease named-entity recognition model. It is loaded lazily when optional clinical context is submitted. Deterministic phrase patterns separately detect selected cues such as symptoms, smoking/tobacco, family history, medication and comorbidity.
+The committed 12-case synthetic evaluation reported BioBERT disease-NER precision 56.52%, recall 100% and F1 72.22% under strict exact-phrase matching. The deterministic cue extractor reported F1 95.83%; manual explanation factual consistency was 16/24 (66.67%). These are small engineering checks, not clinical performance claims. See [the evaluation report](docs/biobert_integration_results.md).\n\nThe default checkpoint is [`Umesh/biobert-finetuned-ncbi`](https://huggingface.co/Umesh/biobert-finetuned-ncbi), a disease named-entity recognition model. It is loaded lazily when optional clinical context is submitted. Deterministic phrase patterns separately detect selected cues such as symptoms, smoking/tobacco, family history, medication and comorbidity.
 
 The original note is not persisted verbatim, but extracted entity strings and context cues are included in the report. These remain health-related information. Negation, temporality and experiencer are not reliably resolved. Context does not enter the image CNNs or change their probabilities.
 
