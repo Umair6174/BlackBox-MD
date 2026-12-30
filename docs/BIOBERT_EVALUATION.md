@@ -1,34 +1,23 @@
 # BioBERT Integration — Engineering Evaluation
 
-## Scope
+## Scope and evidence
 
-This document summarizes the reported evaluation of the BioBERT clinical-text pipeline in BlackboxMD Phase 2. The reported benchmark used 12 synthetic cases. It is a small engineering evaluation intended to reveal implementation behavior and failure modes.
+This document separates the available evidence into two different experiments. They must not be combined into one BioBERT benchmark.
 
-**It is not a clinical study, diagnostic-accuracy study, external validation or evidence of patient benefit.** Synthetic cases do not represent the diversity or ambiguity of real clinical documentation.
+The available evaluation bundle contains 12 synthetic manually annotated cases for the deterministic rule-based clinical-context cue extractor. It does **not** contain a full 12-case benchmark of the BioBERT checkpoint. A separate local inference spot-check was run on one note.
+
+These are engineering checks on synthetic examples, not a clinical study, diagnostic-accuracy study, external validation or evidence of patient benefit.
 
 ## Model and task
 
-- Model identifier: `Umesh/biobert-finetuned-ncbi`
-- Task: biomedical entity extraction and clinical-context cue extraction from text.
-- Entity scoring: exact-phrase matching against the synthetic reference annotations.
-- Context scoring: comparison of extracted context cues with expected synthetic case annotations.
+- Checkpoint: `Umesh/biobert-finetuned-ncbi`
+- Intended NLP role: biomedical entity recognition from clinical text.
+- Context cues: deterministic rules for selected concepts such as symptoms, smoking/tobacco, family history, medication and comorbidity.
+- The NLP output is intended to complement image-derived evidence, not to independently diagnose.
 
-## Reported results
+## Experiment A — Rule-based context cues
 
-### Biomedical entity extraction
-
-| Metric | Result |
-|---|---:|
-| True positives | 13 |
-| False positives | 10 |
-| False negatives | 0 |
-| Precision | 56.52% |
-| Recall | 100.00% |
-| F1 | 72.22% |
-
-High recall in this small synthetic set should not be interpreted as broad coverage. The false-positive count indicates that entity boundaries and filtering need improvement.
-
-### Clinical-context cue extraction
+The 12-case synthetic evaluation reported:
 
 | Metric | Result |
 |---|---:|
@@ -38,53 +27,66 @@ High recall in this small synthetic set should not be interpreted as broad cover
 | Precision | 100.00% |
 | Recall | 92.00% |
 | F1 | 95.83% |
-| Exact-case accuracy | 83.33% |
-| Missing-cue rate | 8.00% |
+| Exact-case accuracy | 83.33% (10/12) |
+| Missing-context rate | 8.00% |
 
-These results are specific to the tested synthetic examples and annotation rules. They are not estimates of real-world clinical performance.
+These figures describe the rule-based cue extractor on this small synthetic set. They are not BioBERT entity-recognition metrics and should not be presented as such.
 
-### Runtime observations
+## Experiment B — BioBERT one-note spot-check
 
-| Measurement | Mean | Median |
-|---|---:|---:|
-| NER inference latency | 1,406.841 ms | 66.851 ms |
-| Rule-based context extraction | 0.014917 ms | 0.014891 ms |
+One local inference spot-check reported:
 
-The large difference between mean and median NER latency suggests a skewed distribution, potentially including a cold-start or initialization cost. The mean should not be presented as steady-state latency without repeated warm-up and controlled measurement.
+| Metric | Result |
+|---|---:|
+| True positives | 2 |
+| False positives | 2 |
+| False negatives | 0 |
+| Precision | 50.00% |
+| Recall | 100.00% |
+| F1 | 66.67% |
 
-### Manual explanation review
+The reference note contained hypertension and lung cancer as gold disease entities. The model output also included cough and weight, which were counted as false positives for this disease-entity task.
 
-A manual review across 12 synthetic cases reported:
-- Relevance: 100%
-- Factual consistency: 66.67% (16/24 reviewed checks)
+This is a single-note pilot only. It is too small to estimate general performance, and no confidence interval or population-level conclusion is justified.
 
-The factual-consistency result is a material limitation. Relevance alone is not sufficient for a safe clinical explanation.
+## Manual explanation review
+
+A manual review of 12 synthetic cases reported:
+- Relevance: 24/24 (100%).
+- Factual consistency: 16/24 (66.67%).
+
+The factual-consistency result is a significant limitation. Relevance alone is not sufficient for safe clinical explanations.
+
+## Runtime
+
+The evaluation materials report a mean of 0.023697 ms and median of 0.023675 ms for the rule-based cue extractor. This excludes BioBERT/model loading, NER inference, image-model inference and Grad-CAM. It must not be described as end-to-end latency.
+
+No reliable full-pipeline BioBERT latency benchmark is claimed here.
 
 ## Known failure modes
 
-The evaluation identified the following issues for further engineering work:
-
 1. Smoking and former-smoking patterns were not consistently detected.
 2. Negation was not reliably interpreted.
-3. Family-history disease mentions could be incorrectly attributed to the patient.
+3. Family-history mentions could be incorrectly attributed to the patient.
 4. Entity filtering could retain symptoms or incomplete spans as disease entities.
 
-These issues are especially important because biomedical entity recognition alone does not resolve assertion status, temporality or experiencer. A phrase mentioning a disease may describe a family member, a ruled-out condition, a historical event or a differential diagnosis.
+Biomedical entity recognition alone does not resolve assertion status, temporality or experiencer. A disease mention may refer to a relative, a ruled-out condition, a historical event or a differential diagnosis.
 
 ## Interpretation
 
-The synthetic benchmark suggests that the current pipeline can identify several expected phrases and context cues in the narrow test set. It also exposes meaningful precision and attribution problems. The current results justify further testing and error analysis, not clinical deployment.
+The small synthetic evaluation indicates that the rule-based cue extractor matched most expected cues in the tested cases. The separate BioBERT spot-check demonstrates both successful disease-entity extraction and false positives. The manual review also exposes factual-consistency problems.
 
-## Recommended next evaluation steps
+These results justify further error analysis and broader evaluation. They do not justify clinical deployment or claims of diagnostic performance.
 
-- Expand the test corpus with independently annotated, de-identified clinical text under appropriate approvals.
-- Add explicit labels for negation, temporality, experiencer and family-history attribution.
-- Report per-entity-type precision, recall and F1, plus exact-span and relaxed-span scores.
-- Separate cold-start, warm-up and steady-state latency; report distributions and sample counts.
-- Use patient-level separation where patient-linked data is involved.
-- Conduct blinded review by qualified clinical experts before making clinical claims.
-- Preserve an immutable evaluation set and document model/tokenizer versions and thresholds.
+## Recommended next steps
 
-## Reproducibility
+- Build a larger, independently annotated, de-identified dataset under appropriate approvals.
+- Annotate negation, temporality, experiencer and family-history attribution explicitly.
+- Report per-entity-type precision, recall and F1, with exact-span and relaxed-span scoring.
+- Separate model cold-start, warm-up and steady-state latency with sample counts and distributions.
+- Preserve an immutable evaluation set and record model/tokenizer versions and thresholds.
+- Obtain qualified clinical review before making clinical claims.
 
-The evaluation bundle and machine-readable results should be stored separately from sensitive data. The latest Phase 2 source archive is expected to provide the executable scripts and test fixtures. Until that source snapshot is added and reviewed, the figures above are reported results rather than independently rerun results from this repository commit.
+## Reproducibility note
+
+The latest Phase 2 source archive and evaluation scripts should be committed alongside the implementation after review. Until then, the figures above are reported results from the available evaluation materials and local spot-check, not independently rerun results from this repository commit.
