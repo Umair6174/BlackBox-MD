@@ -11,7 +11,6 @@ short_description: Lung CT classification demo, research prototype
 
 ![BlackboxMD](docs/images/banner.svg)
 
-[![CI](https://github.com/shraddhauser/BlackboxMD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shraddhauser/BlackboxMD/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
 [![Code licence: MIT](https://img.shields.io/badge/code%20licence-MIT-green)](LICENSE)
 
