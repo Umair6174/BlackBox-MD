@@ -1,0 +1,71 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.Python
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebooks and editor state
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+
+# Model checkpoints and weights
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.h5
+*.keras
+*.pkl
+*.joblib
+checkpoints/
+weights/
+model_cache/
+.huggingface/
+
+# Datasets and medical data — never commit patient data
+data/
+datasets/
+uploads/
+samples/private/
+*.dcm
+*.dicom
+*.nii
+*.nii.gz
+*.mha
+*.mhd
+*.nrrd
+
+# Logs, runtime and generated outputs
+logs/
+*.log
+tmp/
+temp/
+reports/generated/
+outputs/
+artifacts/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
