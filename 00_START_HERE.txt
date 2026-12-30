@@ -1,76 +1,119 @@
-BLACKBOXMD - COMPLETE PROJECT
-=============================
-Student research prototype for explainable AI on medical images.
-NOT a medical device. Do not upload real patient data.
+BLACKBOX MD - COMPLETE PROJECT
+===============================
+Collaborative student research prototype for explainable AI on medical images.
+NOT a medical device. NOT for clinical use. Do not upload real patient data.
 
 
-HOW TO RUN (Windows)
---------------------
-1. Extract the zip first (right-click > Extract All). Do not run it from inside the zip.
-   A short location such as C:\BlackboxMD is best.
-2. Install Python 3.11 from python.org and tick "Add Python to PATH".
-3. Double-click one of these:
-     START_Phase2_Multimodal_App.bat   the new app (X-ray, CT, MRI) - start with this one
-     START_Phase1_Lung_CT_App.bat      the original lung CT app
-4. The first start installs packages: it needs internet and about 2 GB of disk space per app.
-   Later starts are quick.
-   If a download stops halfway, just start it again: it continues the setup.
-5. The browser opens http://127.0.0.1:8000. If the page is not ready yet, wait and refresh.
-6. To stop, press Ctrl+C in the black window. Run only one app at a time: both use port 8000.
+GETTING STARTED (WINDOWS)
+-------------------------
+Recommended: start with Phase 2, the multimodal application.
 
-The trained models and the built web pages are included, so Node.js is not needed.
+1. Install Python 3.11 and add it to PATH.
+2. Install Node.js (needed on the first Phase 2 launch to build the frontend).
+3. Make sure you have an internet connection and enough free disk space.
+4. From the repository root, double-click:
+       START_Phase2_Multimodal_App.bat
+5. The first launch creates a virtual environment, installs packages, downloads
+   available model weights and builds the frontend. This may take several minutes.
+6. The app opens at http://127.0.0.1:8000. Wait for the server to finish starting.
+7. Stop the server with Ctrl+C in its terminal window.
+
+Phase 1 is a separate, standalone lung CT application. Its checkpoint must be
+downloaded before launch; see the Phase 1 instructions below.
+
+IMPORTANT:
+- Both applications use port 8000. Run only one at a time.
+- The applications are research prototypes, not diagnostic tools.
+- The backend has no authentication. Never upload real patient records or scans.
+
+
+RUN PHASE 2 (MULTIMODAL)
+------------------------
+Double-click START_Phase2_Multimodal_App.bat from the repository root.
+
+The launcher runs 2_Phase2_Multimodal_App\run.bat. It installs the Python
+requirements, downloads available weights with SHA-256 checks, builds the React
+frontend if needed, and starts the API/web app.
+
+If setup is interrupted, run the launcher again. Model weights are not stored in
+Git; the setup scripts download the available checkpoints. Node.js is required
+when the frontend build is absent or needs rebuilding.
+
+
+RUN PHASE 1 (LUNG CT)
+---------------------
+Open PowerShell in 1_Phase1_Lung_CT_App and run:
+
+    python -m venv .venv
+    .venv\Scripts\Activate.ps1
+    pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+    python scripts/download_weights.py densenet121_v2.pth
+
+Then double-click START_Phase1_Lung_CT_App.bat from the repository root, or run
+run.bat from the Phase 1 folder.
+
+The Phase 1 launcher installs dependencies on first use, but does not download
+the checkpoint automatically. The weight-download script verifies the file's
+SHA-256 before saving it.
 
 
 WHAT IS IN EACH FOLDER
 ----------------------
-1_Phase1_Lung_CT_App           Source code and model of the original lung CT app
-2_Phase2_Multimodal_App        Source code and models of the new app
-3_Test_Images_To_Upload        Sample scans to try in the apps, named by type
-4_Demo_Videos                  A recorded demo of each app
-5_Screenshots                  Screenshots of both apps, and the model results
-6_Reports_Poster_and_Scripts   Example PDF reports, the poster, talk scripts for Umair and Fatema
-7_Older_Planning_Documents     SRS, team roles, case study (written early, partly out of date)
+1_Phase1_Lung_CT_App           Original standalone lung CT app
+2_Phase2_Multimodal_App        Multimodal app: X-ray, CT, MRI, BioBERT and reports
+4_Demo_Videos                  Recorded demo of each application
+6_Reports_Poster_and_Scripts   Project poster and presentation scripts/material
+7_Older_Planning_Documents     Earlier SRS, case study and planning documents
 
-Do not rename files inside folders 1 and 2: the code looks them up by name.
-
-
-WHERE TO FIND THINGS IN THE CODE (2_Phase2_Multimodal_App)
-----------------------------------------------------------
-backend\       FastAPI server: uploads, file checks, sends each scan to the right model
-models\xray\   Chest X-ray model: training, prediction, results
-models\ct\     Lung CT model: training, prediction, results
-models\mri\    Cardiac MRI model: training, prediction, results
-reporting\     Builds the text and tables of the patient report
-frontend\src\  React web pages
-tests\         Automated tests
-docs\          Written results
+Some large or sensitive materials are intentionally not tracked in this public
+repository: trained model checkpoints, datasets, patient/sample scans, generated
+runtime files and screenshots. Check each subproject README for setup details.
 
 
-THE MODELS, HONESTLY
---------------------
-Chest X-ray  pneumonia or normal          89.4% accuracy on 624 test images. Some test patient IDs
-                                          are also in the training data.
-Lung CT v3   3 cancer types or normal     64.6% on 178 test slices (95% interval 57-72%).
-                                          Rarely recognises large cell carcinoma.
-Cardiac MRI  5 heart groups               56% on 50 test patients (guessing would give 20%). Weak.
-Ultrasound   no model yet                 Upload works; the app shows "in development".
-
-Phase one uses the older CT model (v2). It called a new scan with a visible mass "normal", which is
-why the CT model was retrained for phase two.
-The CT test images here were probably used in training, so good results on them do not prove accuracy.
+PHASE 2 CODE MAP
+----------------
+backend\       FastAPI server, upload validation, routing and storage
+models\        X-ray, CT and MRI model code; checkpoints are downloaded separately
+nlp\           BioBERT disease NER and deterministic context-cue extraction
+reporting\     Structured evidence-grounded reports
+frontend\      React web interface
+evaluation\    Synthetic evaluation dataset and result files
+tests\         Automated backend, reporting and BioBERT tests
+docs\          Phase 2 implementation and evaluation notes
 
 
-DATA
-----
-The training datasets are not included. Download them from their own pages:
-  Chest X-ray   Kaggle "chest-xray-pneumonia"
-  Lung CT       Kaggle "Chest CT-Scan images"
-  Cardiac MRI   ACDC challenge (non-commercial research use)
-The sample scans in folder 3 come from these datasets (the ultrasound clip is synthetic).
-Keep them inside the team and do not publish them.
+MODEL SCOPE AND LIMITATIONS
+---------------------------
+Chest X-ray  Pneumonia vs normal classifier. Reported 89.4% test accuracy,
+             but specificity is 72.6% and possible patient overlap exists.
+Lung CT      Four-class classifier. Phase 2 v3 reported 64.6% accuracy on
+             178 held-out slices; large-cell recall is weak.
+Cardiac MRI  Five diagnostic groups. Reported 56% on 50 test patients;
+             the model is weak and the interval is wide.
+Ultrasound   Upload/validation workflow only. Model is in development.
+BioBERT      Optional disease-entity extraction; not a clinical-note diagnosis
+             model. Context does not change CNN probabilities.
+
+The Phase 1 app uses a separate CT model. Its README and model card describe
+the evaluation and limitations. None of these metrics are clinical validation.
 
 
-CODE ONLINE
+DATA, CHECKPOINTS AND LICENSING
+-------------------------------
+Training datasets and model checkpoints are not included in Git. Download
+datasets only from their source pages and follow their licences and terms.
+Checkpoint download scripts verify SHA-256 for supported releases.
+
+The repository includes collaborative code and third-party components. Do not
+assume every file is covered by the same licence. Confirm permissions before
+redistribution. Do not add private or identifiable medical data to Git.
+
+
+ONLINE REPOSITORY
+-----------------
+https://github.com/Umair6174/BlackBox-MD
+
+DEMO VIDEOS
 -----------
-Phase one   https://github.com/shraddhauser/BlackboxMD
-Phase two   https://github.com/shraddhauser/BlackboxMD/tree/multimodal
+4_Demo_Videos\Phase1_Lung_CT_App_demo.mp4
+4_Demo_Videos\Phase2_Multimodal_App_demo.mp4
