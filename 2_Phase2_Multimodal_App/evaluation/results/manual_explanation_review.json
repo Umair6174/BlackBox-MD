@@ -1,0 +1,81 @@
+{
+  "manual_explanation_review": [
+    {
+      "case_id": "C01",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C02",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 0,
+      "factual_issue": "Summary interprets a negated/absent family-history mention as lung-cancer family history and/or treats a negated smoking mention as positive history."
+    },
+    {
+      "case_id": "C03",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C04",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C05",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 0,
+      "factual_issue": "Generic family-history cue is incorrectly rendered as family history relevant to lung cancer."
+    },
+    {
+      "case_id": "C06",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C07",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 0,
+      "factual_issue": "Generic family-history cue is incorrectly rendered as family history relevant to lung cancer."
+    },
+    {
+      "case_id": "C08",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C09",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C10",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    },
+    {
+      "case_id": "C11",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 0,
+      "factual_issue": "Generic family-history cue is incorrectly rendered as family history relevant to lung cancer."
+    },
+    {
+      "case_id": "C12",
+      "relevance_score_0_to_2": 2,
+      "factual_consistency_score_0_to_2": 2,
+      "factual_issue": null
+    }
+  ],
+  "notes": [
+    "Scores are manually assessed against the authored note and the exact current CT summary template.",
+    "The relevance rubric measures completeness/pertinence, not medical correctness.",
+    "The factual consistency rubric penalizes unsupported lung-cancer family-history assertions."
+  ]
+}

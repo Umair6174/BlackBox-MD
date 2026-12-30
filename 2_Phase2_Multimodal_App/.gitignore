@@ -1,0 +1,50 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+kaggle.json
+**/kaggle.json
+*.pem
+*.key
+
+# Data (download it, do not commit it)
+data/
+# Backend storage: uploaded studies, heatmaps and reports
+var/
+datasets/
+chest_xray/
+*.zip
+
+# Model weights (publish them as release assets instead)
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.safetensors
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# demo videos (large binaries, shared outside git)
+docs/demo/*.mp4
+docs/demo/*.webm
+docs/demo/*.pdf
+
+# demo images from public datasets (not redistributed)
+demo_images/

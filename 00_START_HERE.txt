@@ -1,0 +1,76 @@
+BLACKBOXMD - COMPLETE PROJECT
+=============================
+Student research prototype for explainable AI on medical images.
+NOT a medical device. Do not upload real patient data.
+
+
+HOW TO RUN (Windows)
+--------------------
+1. Extract the zip first (right-click > Extract All). Do not run it from inside the zip.
+   A short location such as C:\BlackboxMD is best.
+2. Install Python 3.11 from python.org and tick "Add Python to PATH".
+3. Double-click one of these:
+     START_Phase2_Multimodal_App.bat   the new app (X-ray, CT, MRI) - start with this one
+     START_Phase1_Lung_CT_App.bat      the original lung CT app
+4. The first start installs packages: it needs internet and about 2 GB of disk space per app.
+   Later starts are quick.
+   If a download stops halfway, just start it again: it continues the setup.
+5. The browser opens http://127.0.0.1:8000. If the page is not ready yet, wait and refresh.
+6. To stop, press Ctrl+C in the black window. Run only one app at a time: both use port 8000.
+
+The trained models and the built web pages are included, so Node.js is not needed.
+
+
+WHAT IS IN EACH FOLDER
+----------------------
+1_Phase1_Lung_CT_App           Source code and model of the original lung CT app
+2_Phase2_Multimodal_App        Source code and models of the new app
+3_Test_Images_To_Upload        Sample scans to try in the apps, named by type
+4_Demo_Videos                  A recorded demo of each app
+5_Screenshots                  Screenshots of both apps, and the model results
+6_Reports_Poster_and_Scripts   Example PDF reports, the poster, talk scripts for Umair and Fatema
+7_Older_Planning_Documents     SRS, team roles, case study (written early, partly out of date)
+
+Do not rename files inside folders 1 and 2: the code looks them up by name.
+
+
+WHERE TO FIND THINGS IN THE CODE (2_Phase2_Multimodal_App)
+----------------------------------------------------------
+backend\       FastAPI server: uploads, file checks, sends each scan to the right model
+models\xray\   Chest X-ray model: training, prediction, results
+models\ct\     Lung CT model: training, prediction, results
+models\mri\    Cardiac MRI model: training, prediction, results
+reporting\     Builds the text and tables of the patient report
+frontend\src\  React web pages
+tests\         Automated tests
+docs\          Written results
+
+
+THE MODELS, HONESTLY
+--------------------
+Chest X-ray  pneumonia or normal          89.4% accuracy on 624 test images. Some test patient IDs
+                                          are also in the training data.
+Lung CT v3   3 cancer types or normal     64.6% on 178 test slices (95% interval 57-72%).
+                                          Rarely recognises large cell carcinoma.
+Cardiac MRI  5 heart groups               56% on 50 test patients (guessing would give 20%). Weak.
+Ultrasound   no model yet                 Upload works; the app shows "in development".
+
+Phase one uses the older CT model (v2). It called a new scan with a visible mass "normal", which is
+why the CT model was retrained for phase two.
+The CT test images here were probably used in training, so good results on them do not prove accuracy.
+
+
+DATA
+----
+The training datasets are not included. Download them from their own pages:
+  Chest X-ray   Kaggle "chest-xray-pneumonia"
+  Lung CT       Kaggle "Chest CT-Scan images"
+  Cardiac MRI   ACDC challenge (non-commercial research use)
+The sample scans in folder 3 come from these datasets (the ultrasound clip is synthetic).
+Keep them inside the team and do not publish them.
+
+
+CODE ONLINE
+-----------
+Phase one   https://github.com/shraddhauser/BlackboxMD
+Phase two   https://github.com/shraddhauser/BlackboxMD/tree/multimodal

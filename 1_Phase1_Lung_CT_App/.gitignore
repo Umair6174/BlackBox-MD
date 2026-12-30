@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+results/*.png
+results/*.npy
+.vscode/
+.idea/
+*.log
+node_modules/
+frontend/node_modules/
+
+
+# Local-only baseline output (Phase 0 of revamp)
+docs/baseline_before_revamp.txt
+
+# Dataset (download with scripts/download_data.md)
+/Data/
+
+# Model weights (download with scripts/download_weights.py)
+models/*.pth
+
+# Local environment
+.env
+.venv/

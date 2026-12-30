@@ -1,0 +1,390 @@
+{
+  "dataset": "BlackboxMD Phase 2 BioBERT/clinical-context pilot evaluation",
+  "dataset_version": "1.0",
+  "context_cue_evaluation": {
+    "precision": 1.0,
+    "recall": 0.92,
+    "f1": 0.958333,
+    "tp": 23,
+    "fp": 0,
+    "fn": 2,
+    "case_exact_match_accuracy": 0.833333,
+    "missing_context_rate": 0.08,
+    "cases": 12,
+    "gold_cue_instances": 25,
+    "mean_rule_only_latency_ms": 0.014917,
+    "median_rule_only_latency_ms": 0.014891,
+    "scope_note": "Mention-category matching only; does not score polarity, temporality, subject attribution or clinical truth."
+  },
+  "context_per_case": [
+    {
+      "case_id": "C01",
+      "gold": [
+        "comorbidity",
+        "family_history",
+        "smoking_history",
+        "symptoms"
+      ],
+      "predicted": [
+        "comorbidity",
+        "family_history",
+        "symptoms"
+      ],
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "exact_match": false,
+      "latency_ms": 0.018541
+    },
+    {
+      "case_id": "C02",
+      "gold": [
+        "family_history",
+        "smoking_history",
+        "symptoms"
+      ],
+      "predicted": [
+        "family_history",
+        "smoking_history",
+        "symptoms"
+      ],
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.014738
+    },
+    {
+      "case_id": "C03",
+      "gold": [
+        "comorbidity",
+        "smoking_history",
+        "symptoms"
+      ],
+      "predicted": [
+        "comorbidity",
+        "symptoms"
+      ],
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "exact_match": false,
+      "latency_ms": 0.012063
+    },
+    {
+      "case_id": "C04",
+      "gold": [],
+      "predicted": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.014816
+    },
+    {
+      "case_id": "C05",
+      "gold": [
+        "family_history"
+      ],
+      "predicted": [
+        "family_history"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.014993
+    },
+    {
+      "case_id": "C06",
+      "gold": [
+        "comorbidity",
+        "symptoms"
+      ],
+      "predicted": [
+        "comorbidity",
+        "symptoms"
+      ],
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.016478
+    },
+    {
+      "case_id": "C07",
+      "gold": [
+        "family_history",
+        "smoking_history"
+      ],
+      "predicted": [
+        "family_history",
+        "smoking_history"
+      ],
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.013246
+    },
+    {
+      "case_id": "C08",
+      "gold": [
+        "medication",
+        "symptoms"
+      ],
+      "predicted": [
+        "medication",
+        "symptoms"
+      ],
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.01555
+    },
+    {
+      "case_id": "C09",
+      "gold": [
+        "smoking_history"
+      ],
+      "predicted": [
+        "smoking_history"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.01206
+    },
+    {
+      "case_id": "C10",
+      "gold": [
+        "symptoms"
+      ],
+      "predicted": [
+        "symptoms"
+      ],
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.014772
+    },
+    {
+      "case_id": "C11",
+      "gold": [
+        "comorbidity",
+        "family_history",
+        "symptoms"
+      ],
+      "predicted": [
+        "comorbidity",
+        "family_history",
+        "symptoms"
+      ],
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.016778
+    },
+    {
+      "case_id": "C12",
+      "gold": [
+        "comorbidity",
+        "medication",
+        "symptoms"
+      ],
+      "predicted": [
+        "comorbidity",
+        "medication",
+        "symptoms"
+      ],
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "exact_match": true,
+      "latency_ms": 0.014966
+    }
+  ],
+  "biobert_disease_ner_evaluation": {
+    "precision": 0.565217,
+    "recall": 1.0,
+    "f1": 0.722222,
+    "tp": 13,
+    "fp": 10,
+    "fn": 0,
+    "status": "completed",
+    "cases": 12,
+    "mean_case_latency_ms": 1406.841,
+    "median_case_latency_ms": 66.851,
+    "matching": "case-insensitive exact phrase match after whitespace normalization",
+    "per_case": [
+      {
+        "case_id": "C01",
+        "gold": [
+          "hypertension",
+          "lung cancer"
+        ],
+        "predicted": [
+          "hypertension",
+          "lung cancer"
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "C02",
+        "gold": [
+          "lung cancer"
+        ],
+        "predicted": [
+          "denies cough",
+          "lung cancer"
+        ],
+        "tp": 1,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "case_id": "C03",
+        "gold": [
+          "copd"
+        ],
+        "predicted": [
+          "copd",
+          "shortness of breath"
+        ],
+        "tp": 1,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "case_id": "C04",
+        "gold": [],
+        "predicted": [
+          "knee injury"
+        ],
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "case_id": "C05",
+        "gold": [
+          "prostate cancer"
+        ],
+        "predicted": [
+          "ma",
+          "prostate cancer"
+        ],
+        "tp": 1,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "case_id": "C06",
+        "gold": [
+          "diabetes",
+          "hypertension"
+        ],
+        "predicted": [
+          "diabetes",
+          "hypertension"
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "C07",
+        "gold": [
+          "heart disease"
+        ],
+        "predicted": [
+          "heart disease"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "C08",
+        "gold": [
+          "breast cancer"
+        ],
+        "predicted": [
+          "breast cancer",
+          "fatigue",
+          "weight"
+        ],
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      },
+      {
+        "case_id": "C09",
+        "gold": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "C10",
+        "gold": [
+          "lung cancer"
+        ],
+        "predicted": [
+          "haemoptysis",
+          "lung cancer"
+        ],
+        "tp": 1,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "case_id": "C11",
+        "gold": [
+          "asthma",
+          "diabetes"
+        ],
+        "predicted": [
+          "asthma",
+          "diabetes",
+          "wheezing"
+        ],
+        "tp": 2,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "case_id": "C12",
+        "gold": [
+          "diabetes"
+        ],
+        "predicted": [
+          "breathlessness",
+          "cough",
+          "diabetes"
+        ],
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      }
+    ]
+  },
+  "association_evaluation": {
+    "status": "not_measurable",
+    "reason": "The implementation juxtaposes all note entities/context cues with each analysed study; it has no semantic relation model linking a particular entity to a particular Grad-CAM region or CNN class. Do not report an association accuracy."
+  },
+  "limitations": [
+    "Synthetic, small, manually annotated engineering dataset; not a representative clinical corpus.",
+    "Cue scores measure mention-category detection only, not polarity, temporality, subject attribution or clinical truth.",
+    "Exact phrase matching is strict and may count legitimate boundary variants as errors.",
+    "Grad-CAM is not a lesion detector; no XAI-to-lesion ground truth is included.",
+    "No clinical diagnostic accuracy is evaluated."
+  ]
+}

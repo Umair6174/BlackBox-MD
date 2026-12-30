@@ -1,0 +1,154 @@
+{
+  "dataset_name": "BlackboxMD Phase 2 BioBERT/clinical-context pilot evaluation",
+  "version": "1.0",
+  "annotation_policy": {
+    "cue_labels": "Mention-level categories only. A cue means the note contains a mention in that category; it does not assert that the fact is positive, current, patient-attributed, or clinically true.",
+    "entity_labels": "Gold biomedical disease mentions are manually annotated as exact text spans/phrases for strict case-insensitive exact-match scoring. Symptoms such as cough and weight loss are not gold disease entities.",
+    "scope": "Small, manually authored synthetic evaluation set for engineering validation; not a clinical validation dataset."
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "note": "Current smoker with persistent cough. Mother had lung cancer. Patient has hypertension.",
+      "gold_context_cues": [
+        "smoking_history",
+        "symptoms",
+        "family_history",
+        "comorbidity"
+      ],
+      "gold_disease_entities": [
+        "lung cancer",
+        "hypertension"
+      ],
+      "scenario": "All target context categories; multiple related findings."
+    },
+    {
+      "case_id": "C02",
+      "note": "Never smoked. Denies cough. No family history of lung cancer.",
+      "gold_context_cues": [
+        "smoking_history",
+        "symptoms",
+        "family_history"
+      ],
+      "gold_disease_entities": [
+        "lung cancer"
+      ],
+      "scenario": "Negated/absent history mentions; cue detection is mention-only."
+    },
+    {
+      "case_id": "C03",
+      "note": "Former smoker with COPD and shortness of breath.",
+      "gold_context_cues": [
+        "smoking_history",
+        "symptoms",
+        "comorbidity"
+      ],
+      "gold_disease_entities": [
+        "COPD"
+      ],
+      "scenario": "Historical smoking and respiratory comorbidity."
+    },
+    {
+      "case_id": "C04",
+      "note": "Patient presents after a knee injury. No relevant respiratory history documented.",
+      "gold_context_cues": [],
+      "gold_disease_entities": [],
+      "scenario": "Irrelevant clinical information / missing target context."
+    },
+    {
+      "case_id": "C05",
+      "note": "Father diagnosed with prostate cancer. Patient has no known malignancy.",
+      "gold_context_cues": [
+        "family_history"
+      ],
+      "gold_disease_entities": [
+        "prostate cancer"
+      ],
+      "scenario": "Family history of a non-lung cancer."
+    },
+    {
+      "case_id": "C06",
+      "note": "Patient reports cough and fever. Medical history includes diabetes and hypertension.",
+      "gold_context_cues": [
+        "symptoms",
+        "comorbidity"
+      ],
+      "gold_disease_entities": [
+        "diabetes",
+        "hypertension"
+      ],
+      "scenario": "Multiple symptoms and comorbidities."
+    },
+    {
+      "case_id": "C07",
+      "note": "Family history of heart disease. Patient denies smoking.",
+      "gold_context_cues": [
+        "family_history",
+        "smoking_history"
+      ],
+      "gold_disease_entities": [
+        "heart disease"
+      ],
+      "scenario": "Family history unrelated to lung cancer plus negated smoking."
+    },
+    {
+      "case_id": "C08",
+      "note": "Receiving chemotherapy for breast cancer; reports weight loss and fatigue.",
+      "gold_context_cues": [
+        "medication",
+        "symptoms"
+      ],
+      "gold_disease_entities": [
+        "breast cancer"
+      ],
+      "scenario": "Treatment mention and multiple symptoms."
+    },
+    {
+      "case_id": "C09",
+      "note": "Occupational tobacco exposure; no cigarette use reported.",
+      "gold_context_cues": [
+        "smoking_history"
+      ],
+      "gold_disease_entities": [],
+      "scenario": "Ambiguous tobacco exposure."
+    },
+    {
+      "case_id": "C10",
+      "note": "Possible lung cancer is being investigated. Patient reports haemoptysis.",
+      "gold_context_cues": [
+        "symptoms"
+      ],
+      "gold_disease_entities": [
+        "lung cancer"
+      ],
+      "scenario": "Uncertain disease terminology plus symptom."
+    },
+    {
+      "case_id": "C11",
+      "note": "Mother has diabetes. Patient has asthma and wheezing.",
+      "gold_context_cues": [
+        "family_history",
+        "comorbidity",
+        "symptoms"
+      ],
+      "gold_disease_entities": [
+        "diabetes",
+        "asthma"
+      ],
+      "scenario": "Family history plus patient comorbidity and symptom."
+    },
+    {
+      "case_id": "C12",
+      "note": "Patient takes metformin for diabetes. No cough or breathlessness.",
+      "gold_context_cues": [
+        "medication",
+        "comorbidity",
+        "symptoms"
+      ],
+      "gold_disease_entities": [
+        "diabetes"
+      ],
+      "scenario": "Medication, comorbidity and negated symptoms."
+    }
+  ]
+}

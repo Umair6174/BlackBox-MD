@@ -69,3 +69,30 @@ artifacts/
 .DS_Store
 Thumbs.db
 desktop.ini
+# Generated frontend builds and dependencies
+**/dist/
+**/node_modules/
+
+# Medical samples and patient-specific artifacts
+**/samples/
+**/*patient*.pdf
+**/*patient*.jpg
+**/*patient*.png
+**/results/*.pdf
+
+# Generated outputs and runtime data
+**/outputs/
+**/checkpoints/
+**/weights/
+**/logs/
+**/var/
+
+# Potentially sensitive evaluation data
+**/data_splits/*.csv
+**/predictions*.csv
+
+# Media pending privacy and redistribution review
+5_Screenshots/
+
+# User-requested exclusion
+3_Test_Images_To_Upload/
