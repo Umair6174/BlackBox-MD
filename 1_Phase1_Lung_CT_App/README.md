@@ -1,5 +1,5 @@
 ---
-title: BlackboxMD
+title: BlackboxMD — Phase 1 Lung CT
 emoji: 🫁
 colorFrom: blue
 colorTo: indigo
@@ -14,71 +14,35 @@ short_description: Lung CT classification demo, research prototype
 [![CI](https://github.com/shraddhauser/BlackboxMD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shraddhauser/BlackboxMD/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
 [![Code licence: MIT](https://img.shields.io/badge/code%20licence-MIT-green)](LICENSE)
-<!-- TODO(Shraddha): Live Demo badge once the Space is public. -->
 
-BlackboxMD classifies a 2D chest CT image into four classes (adenocarcinoma, large cell carcinoma, squamous cell
-carcinoma, normal) and shows what influenced the model: a Grad-CAM overlay, a short template-based text and a PDF
-report. It is a student research prototype for people learning about explainable AI, **not a medical device**. In
-grouped 5-fold cross-validation the method reaches **81.8% ± 9.8% accuracy** on 846 unique images
-(`results/metrics_v3_cv.json`), and results vary widely between folds.
+> **Repository note:** This Phase 1 application is included as a subproject in the [BlackBox MD monorepo](https://github.com/Umair6174/BlackBox-MD). Phase 2 is in the sibling folder `../2_Phase2_Multimodal_App/`; it is not a separate branch of this repository.
 
-## Phase two: multimodal prototype
+BlackboxMD classifies a 2D chest CT image into four classes (adenocarcinoma, large cell carcinoma, squamous cell carcinoma, normal) and shows what influenced the model: a Grad-CAM overlay, template-based text and a PDF report. It is a student research prototype, **not a medical device**.
 
-This branch (`main`) is phase one, the lung CT app. Phase two lives on the
-[`multimodal`](https://github.com/shraddhauser/BlackboxMD/tree/multimodal) branch, a separate project with its own
-history (do not merge the two branches). It adds:
+## Phase 2: multimodal application
 
-* chest X-ray (pneumonia vs normal), lung CT and cardiac MRI (ACDC, five groups) models behind one FastAPI backend,
-  plus an ultrasound clip upload marked "in development";
-* a React dashboard with Grad-CAM for each scan, a patient history table across visits and a multi-page PDF report;
-* a retrained CT model (v3). Testing on a new CT image showed that this branch's v2 checkpoint partly learned the
-  image style of the dataset's sources rather than the disease (a slice with a visible mass was called normal); v3
-  standardises every slice first. Details and numbers: `models/ct/README.md` on that branch.
+The related Phase 2 application is located at [`../2_Phase2_Multimodal_App/`](../2_Phase2_Multimodal_App/README.md) in this repository. It adds separate specialist workflows for chest X-ray, lung CT and cardiac MRI, optional BioBERT disease-entity extraction and structured reporting. Ultrasound clip upload is present, but its analysis model is still in development.
 
-To run it: `git clone -b multimodal https://github.com/shraddhauser/BlackboxMD.git`, then `run.bat` (Windows).
-`run.bat` downloads the X-ray, MRI and CT v3 weights from the
-[`multimodal-weights-v1`](https://github.com/shraddhauser/BlackboxMD/releases/tag/multimodal-weights-v1) release and
-checks each SHA-256.
+Phase 2 has its own backend, frontend, dependencies, model-download scripts and documentation. Start it from the monorepo root with `START_Phase2_Multimodal_App.bat`, or read its [quick start](../2_Phase2_Multimodal_App/README.md#quick-start--windows).
 
 ## Demo
 
-<!-- TODO(Shraddha): docs/images/demo.gif (at most 20 s and 8 MB): upload, result, explanation, PDF. Live demo link once the Space is public. -->
+- [Phase 1 lung CT demo video](../4_Demo_Videos/Phase1_Lung_CT_App_demo.mp4)
+- [Phase 2 multimodal demo video](../4_Demo_Videos/Phase2_Multimodal_App_demo.mp4)
 
-A demo GIF and a hosted demo are planned. Until then, run it locally: see [Quick start](#quick-start).
-Example reports (model outputs for two dataset images, no patient data):
-[clinical_report_000114.pdf](results/clinical_report_000114.pdf) and
-[test_sample_report.pdf](results/test_sample_report.pdf).
-
-Screenshots of a local run on the bundled sample `large.cell.carcinoma/000108.png` with the v2 checkpoint on CPU.
-This sample may be in the training data of the served checkpoint, so the confidence shown is not evidence of accuracy.
-
-**1. Choose an image and the explanation methods**
-
-![Upload screen with a sample selected and Grad-CAM ticked](docs/images/screenshot-upload.png)
-
-**2. Prediction, class probabilities, attention summary, template text and the Grad-CAM map**
-
-![Prediction and Grad-CAM result](docs/images/screenshot-prediction.png)
-
-**3. PDF report, first page**
-
-![First page of the generated PDF report](docs/images/screenshot-report.png)
+Screenshots and evaluation figures in `docs/images/` illustrate selected development runs. They are not evidence of clinical performance.
 
 ## The problem
 
-An image classifier returns a class and a percentage, but not why. Without that, a person cannot see whether the model
-looked at a plausible part of the scan or at the table edge. Explanations bring a second risk: a colourful map or a
-fluent sentence can make a wrong prediction look convincing. Reported accuracy can mislead too, when copies of the same
-scan are in both the training and the test data. BlackboxMD is an attempt to show the model's attention plainly and to
-measure its accuracy honestly.
+An image classifier returns a class and a percentage, but not why. Without that, a person cannot see whether the model looked at a plausible part of the scan or at an artifact. Explanations bring a second risk: a colourful map or fluent sentence can make a wrong prediction look convincing. Reported accuracy can mislead too, when copies of the same scan are in both training and test data. This project attempts to show model attention plainly and measure performance with explicit limitations.
 
-## What we built and my role
+## What is built
 
-A team of four built BlackboxMD. See [CONTRIBUTORS.md](CONTRIBUTORS.md).
-
-<!-- TODO(Shraddha): 2-3 sentences on exactly what you built. -->
-
-**My role (Shraddha):** TEAM LEAD
+- Four-class prediction with class probabilities.
+- Grad-CAM by default; Integrated Gradients and SHAP are optional paths.
+- Template-based text that repeats measured values rather than generating a free-form diagnosis.
+- PDF report with the image, overlay, probabilities and disclaimer.
+- Degraded mode: without usable weights the API does not return a fabricated prediction.
 
 ## Architecture
 
@@ -96,91 +60,37 @@ flowchart LR
     O --> R
 ```
 
-1. FastAPI checks the upload: PNG or JPEG, at most 5 MB.
-2. DenseNet-121 gives four logits; softmax with a fitted temperature turns them into probabilities.
-3. Grad-CAM maps what raised the score of the predicted class. The overlay has the size of the original image.
-4. Location (image coordinates), area and spread are measured from the map.
-5. Fixed templates turn these values into text. No language model is used.
-6. The React UI shows the result, and ReportLab builds the PDF.
+1. FastAPI validates the upload.
+2. DenseNet-121 produces four class logits.
+3. Softmax with the configured temperature produces class probabilities.
+4. Grad-CAM visualises image regions that influenced the predicted class.
+5. Fixed templates turn measured values into explanatory text.
+6. The React UI shows the result and ReportLab builds the PDF.
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Endpoints: [docs/API.md](docs/API.md).
-
-## Tech stack
-
-<!-- TODO(Shraddha): confirm the "Why" column. -->
-
-| Layer | Technology | Why chosen |
-|---|---|---|
-| Model | PyTorch, torchvision DenseNet-121 | ImageNet weights available for a small dataset |
-| Explanations | Grad-CAM (own code), Captum, SHAP | Grad-CAM is fast enough to wait for on a CPU; the others allow comparison |
-| Text | Python templates (rule-based) | Same input gives the same text, nothing is invented |
-| API | FastAPI, Uvicorn | Typed form fields and automatic API docs |
-| UI | React 19, Vite | Single-page UI, served as static files by the API |
-| PDF | ReportLab | Builds the report in memory, no external program |
-| Evaluation | scikit-learn | Grouped, stratified folds and standard metrics |
-| Tests | pytest | Fast suite without weights, GPU or dataset |
-| Hosting | Docker, Hugging Face Spaces (planned) | One container for API and UI |
-
-## Key features
-
-* Four-class prediction with all class probabilities.
-* Grad-CAM by default; Integrated Gradients and SHAP on request (slow on a CPU).
-* Text that only repeats measured values: attention is called "model attention", never a finding, and no region is described for a Normal prediction.
-* PDF report with the image, overlay, probabilities and disclaimer.
-* Degraded mode: without weights the API answers 503 instead of guessing.
-* Hosted demo, demo GIF and CI (planned).
+See [architecture](docs/ARCHITECTURE.md) and [API](docs/API.md).
 
 ## Results
 
-| Result | Value | Source | Command |
-|---|---|---|---|
-| **Accuracy, grouped 5-fold CV** | **81.8% ± 9.8%** | `results/metrics_v3_cv.json` | `python evaluate.py --cv 5` |
-| Macro-F1, grouped 5-fold CV | 0.819 ± 0.107 | `results/metrics_v3_cv.json` | `python evaluate.py --cv 5` |
-| ECE, raw softmax | 0.096 ± 0.027 | `results/metrics_v3_cv.json` | `python evaluate.py --cv 5` |
-| ECE, after temperature scaling | 0.131 ± 0.088 | `results/metrics_v3_cv.json` | `python evaluate.py --cv 5` |
-| Accuracy, v2 single split (inflated) | 99.2% of 127 | `results/metrics_v2.json` | `python evaluate.py` |
+The grouped five-fold cross-validation results for the v3 training recipe are:
 
-Values are mean ± standard deviation over 5 folds. The commands need the dataset and checkpoints; the five fold
-checkpoints are not published and come from `python train.py --cv 5`.
+| Result | Value |
+|---|---:|
+| Accuracy | 81.8% ± 9.8% |
+| Macro-F1 | 0.819 ± 0.107 |
+| ECE, raw softmax | 0.096 ± 0.027 |
+| ECE, after temperature scaling | 0.131 ± 0.088 |
 
-| Class | Recall (mean ± std) | Images |
-|---|---:|---:|
-| Adenocarcinoma | 0.920 ± 0.008 | 337 |
-| Large cell carcinoma | 0.719 ± 0.345 | 186 |
-| Normal | 0.895 ± 0.086 | 66 |
-| Squamous cell carcinoma | 0.760 ± 0.183 | 257 |
+Values are mean ± standard deviation over five folds. The fold-level accuracy ranged from 69.7% to 94.0%. Temperature scaling did not improve mean ECE in this evaluation. The older v2 single-split result is known to be inflated by near-duplicate overlap and must not be presented as a reliable generalisation estimate.
 
-| Fold | Test images | Accuracy | Macro-F1 |
-|---:|---:|---:|---:|
-| 0 | 178 | 69.7% | 0.665 |
-| 1 | 167 | 94.0% | 0.934 |
-| 2 | 167 | 86.8% | 0.877 |
-| 3 | 167 | 84.4% | 0.861 |
-| 4 | 167 | 74.3% | 0.760 |
-
-![Confusion matrix, held-out folds combined](docs/images/confusion_matrix_v3_cv.png)
-
-**Limits of these numbers**
-
-* **The spread is large:** 69.7% to 94.0%. A single split can land anywhere in that range.
-* **Cancers predicted as adenocarcinoma are the main error:** 52 of 186 large cell and 50 of 257 squamous images.
-* **Fold 0 depends on one group:** all 47 of its large cell images belong to one near-duplicate group, and 7 were right.
-* **Temperature scaling did not help:** mean ECE got worse. Do not trust the displayed confidence.
-* **99.2% is inflated:** 98 of the 127 v2 test images share a near-duplicate group with a training image. The demo serves this v2 checkpoint.
-* **Some leakage may remain:** the dataset has no patient IDs, so groups only approximate patients.
-* **No external validation.** These results are not clinical diagnostic accuracy.
-
-More: [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
+These are dataset-specific research results, not clinical diagnostic accuracy. The dataset has no patient identifiers, so grouping only approximates patient-level separation. There is no external validation. See [Model Card](docs/MODEL_CARD.md) and [Dataset notes](docs/DATASET.md).
 
 ## Quick start
 
-Needs Python 3.11 and git. Node is only needed to change the UI: the built UI is in the repository.
+Requires Python 3.11 and an internet connection for dependency and checkpoint downloads. Run from this folder.
 
 **Windows (PowerShell)**
 
 ```powershell
-git clone https://github.com/shraddhauser/BlackboxMD.git
-cd BlackboxMD
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
@@ -188,11 +98,11 @@ python scripts/download_weights.py densenet121_v2.pth
 python server.py
 ```
 
+Or, after downloading the checkpoint and installing dependencies, run `run.bat`. From the monorepo root, `START_Phase1_Lung_CT_App.bat` calls this launcher.
+
 **Linux/macOS**
 
 ```bash
-git clone https://github.com/shraddhauser/BlackboxMD.git
-cd BlackboxMD
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
@@ -200,9 +110,7 @@ python scripts/download_weights.py densenet121_v2.pth
 python server.py
 ```
 
-Open http://127.0.0.1:8000 and choose a sample. Problems: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
-
-To train or evaluate, download the dataset first: [scripts/download_data.md](scripts/download_data.md).
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The Phase 1 checkpoint is downloaded separately and is not committed to Git. The sample image directory and generated example reports are also excluded from this monorepo snapshot; use an appropriately licensed PNG/JPEG image for a local test.
 
 ## Running tests
 
@@ -211,67 +119,43 @@ pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.o
 python -m pytest
 ```
 
-Expected: `423 passed, 13 deselected` (on Windows one symlink test may be skipped). No weights, GPU, internet or dataset is needed. The suite covers preprocessing,
-prediction, Grad-CAM, report text, the PDF, the API, its security checks and the data splits. Coverage and gaps:
-[docs/TESTING.md](docs/TESTING.md).
+See [testing](docs/TESTING.md) for the expected test counts, CI scope and coverage notes.
 
 ## Project structure
 
 ```text
 ├── server.py            FastAPI app and API
 ├── xai/                 model loading, Grad-CAM/IG/SHAP, features, text, PDF
-├── frontend/            React UI (src) and its build (dist)
+├── frontend/            React UI source and Vite configuration
 ├── ml_common.py         shared model, transforms and data code
 ├── train.py             training (v2 split or --cv 5)
 ├── evaluate.py          metrics
-├── scripts/             splits, near-duplicate groups, weights download, smoke run
-├── data_splits/         split, group and fold CSV files (ODbL)
-├── samples/             8 demo images (ODbL)
-├── models/              calibration.json; weights are downloaded here
-├── results/             metrics, logs and example PDFs
-├── notebooks/           Colab notebook for training and evaluation
+├── scripts/             split, duplicate grouping, weight download and smoke run
+├── data_splits/         split and fold licence documentation; CSVs are not included
+├── models/              calibration.json; checkpoints are downloaded separately
+├── results/             metrics and logs; generated PDFs and prediction exports are excluded
+├── notebooks/           Colab training and evaluation notebook
 ├── tests/               unit, integration and data tests
-├── .github/             CI workflow and templates
-└── docs/                documentation and images
+└── docs/                technical documentation and figures
 ```
 
-## Engineering decisions and trade-offs
+## Limitations
 
-* **Grouped cross-validation instead of one split:** a much lower headline, but not inflated by the near-duplicates we could detect.
-* **Templates instead of a language model:** repetitive, but testable and nothing is invented.
-* **Grad-CAM by default:** coarse, but fast. SHAP and Integrated Gradients are optional.
-* **DenseNet-121:** pretrained on ImageNet; no comparison with other backbones is in this repository.
+- One public dataset of 2D slices; no patient IDs and no external validation.
+- Class-level recall varies, especially for large cell carcinoma.
+- Image-coordinate attention is not anatomical localisation or lesion segmentation.
+- Attention maps have not been compared with expert annotations.
+- Confidence estimates are not reliably calibrated.
+- No authentication or rate limit; use locally with non-identifying data only.
 
-Reasons and alternatives: [docs/DECISIONS.md](docs/DECISIONS.md).
+## Credits and data
 
-## Limitations and future work
+The Phase 1 subproject documentation credits the Chest CT-Scan images dataset by Mohamed Hany on Kaggle. Dataset-derived material is subject to the terms described in [Dataset](docs/DATASET.md) and [data split licence notes](data_splits/LICENSE.md). Follow the dataset's licence and terms.
 
-* One public dataset of 2D slices; no patient IDs, no external validation, few normal images.
-* Locations are image coordinates only; no anatomical side or lobe can be derived.
-* Attention maps have not been compared with expert annotations.
-* The confidence shown is not calibrated reliably.
-* No authentication or rate limit; see [SECURITY.md](SECURITY.md).
+## Licence and contributors
 
-(planned) Hosted demo, demo GIF, evaluation on a second dataset.
-
-## Credits
-
-* Team: [CONTRIBUTORS.md](CONTRIBUTORS.md).
-* Dataset: Mohamed Hany, "Chest CT-Scan images Dataset", Kaggle. Details and citation: [docs/DATASET.md](docs/DATASET.md).
-
-Contains information from [Chest CT-Scan images Dataset](https://www.kaggle.com/datasets/mohamedhanyyy/chest-ctscan-images), which is made available here under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
-
-## Licence
-
-* **Code:** [MIT](LICENSE).
-* **Dataset-derived files** (`data_splits/`, `samples/`): [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-  See [data_splits/LICENSE.md](data_splits/LICENSE.md) and [samples/README.md](samples/README.md).
-
-## Contact
-
-[github.com/shraddhauser](https://github.com/shraddhauser), or open an issue in this repository.
+See the Phase 1 [LICENSE](LICENSE) and [CONTRIBUTORS](CONTRIBUTORS.md). This subproject is included in a collaborative monorepo; confirm rights for each contribution and third-party asset before redistribution.
 
 ## Disclaimer
 
-BlackboxMD is an experimental research prototype. It is **not a medical device and is not intended to diagnose, treat,
-cure, or prevent any disease**. Do not use its output as a substitute for professional medical evaluation.
+BlackboxMD is an experimental research prototype. It is **not a medical device and is not intended to diagnose, treat, cure or prevent any disease**. Do not use its output as a substitute for professional medical evaluation.
