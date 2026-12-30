@@ -2,18 +2,18 @@
 
 ## Scope and evidence
 
-This document separates the available evidence into two different experiments. They must not be combined into one BioBERT benchmark.
+This document separates the available evidence into different experiments. They must not be combined into one BioBERT benchmark.
 
-The available evaluation bundle contains 12 synthetic manually annotated cases for the deterministic rule-based clinical-context cue extractor. It does **not** contain a full 12-case benchmark of the BioBERT checkpoint. A separate local inference spot-check was run on one note.
+The Phase 2 repository includes a 12-case synthetic evaluation bundle for the deterministic rule-based clinical-context cue extractor. It does **not** contain a full 12-case benchmark of the BioBERT checkpoint. A separate one-note BioBERT inference spot-check is documented in the Phase 2 integration report.
 
-These are engineering checks on synthetic examples, not a clinical study, diagnostic-accuracy study, external validation or evidence of patient benefit.
+These are engineering checks on synthetic examples and a very small spot-check, not a clinical study, diagnostic-accuracy study, external validation or evidence of patient benefit.
 
 ## Model and task
 
 - Checkpoint: `Umesh/biobert-finetuned-ncbi`
-- Intended NLP role: biomedical entity recognition from clinical text.
+- Intended NLP role: biomedical disease-entity recognition from clinical text.
 - Context cues: deterministic rules for selected concepts such as symptoms, smoking/tobacco, family history, medication and comorbidity.
-- The NLP output is intended to complement image-derived evidence, not to independently diagnose.
+- The NLP output complements image-derived evidence; it does not independently diagnose.
 
 ## Experiment A — Rule-based context cues
 
@@ -78,6 +78,20 @@ The small synthetic evaluation indicates that the rule-based cue extractor match
 
 These results justify further error analysis and broader evaluation. They do not justify clinical deployment or claims of diagnostic performance.
 
+## Reproducibility and source locations
+
+The implementation and supporting artifacts are now included in this repository:
+
+- Adapter: `2_Phase2_Multimodal_App/nlp/biobert.py`
+- Tests: `2_Phase2_Multimodal_App/tests/test_biobert.py`
+- Evaluation script: `2_Phase2_Multimodal_App/scripts/evaluate_biobert.py`
+- Manual spot-check: `2_Phase2_Multimodal_App/test_biobert_manual.py`
+- Synthetic dataset: `2_Phase2_Multimodal_App/evaluation/dataset/evaluation_dataset.json`
+- Machine-readable results: `2_Phase2_Multimodal_App/evaluation/results/`
+- Implementation notes: `2_Phase2_Multimodal_App/docs/biobert_integration_results.md`
+
+The developer also reported local Phase 2 regression runs of 7 BioBERT tests, 24 reporting tests and 48 backend tests passing. These are local test results, not CI results. The tests do not substitute for a larger independently annotated NER benchmark.
+
 ## Recommended next steps
 
 - Build a larger, independently annotated, de-identified dataset under appropriate approvals.
@@ -86,7 +100,3 @@ These results justify further error analysis and broader evaluation. They do not
 - Separate model cold-start, warm-up and steady-state latency with sample counts and distributions.
 - Preserve an immutable evaluation set and record model/tokenizer versions and thresholds.
 - Obtain qualified clinical review before making clinical claims.
-
-## Reproducibility note
-
-The latest Phase 2 source archive and evaluation scripts should be committed alongside the implementation after review. Until then, the figures above are reported results from the available evaluation materials and local spot-check, not independently rerun results from this repository commit.
