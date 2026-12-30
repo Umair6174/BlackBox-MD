@@ -46,7 +46,7 @@ Phase 1 reports grouped five-fold cross-validation accuracy of **81.8% ± 9.8%**
 | Lung CT | Four-class slice classifier with standardisation and Grad-CAM | v3: 64.6% accuracy on 178 held-out slices; large-cell recall is weak |
 | Cardiac MRI | Five-group classifier using one 2D slice from each patient volume | 56% accuracy on 50 test patients; wide uncertainty and weak class-wise results |
 | Lung ultrasound | Clip upload and validation | Model is not implemented; status is shown as in development |
-| Biomedical NLP | Optional BioBERT disease NER plus deterministic context-cue extraction | Small synthetic checks and a one-note NER spot-check only; not a clinical benchmark |
+| Biomedical NLP | Optional BioBERT disease NER plus deterministic context-cue extraction | 12 synthetic notes: BioBERT disease NER F1 72.22% (13 TP, 10 FP, 0 FN); deterministic cue F1 95.83%; not a clinical benchmark |
 | Reporting | Structured JSON/text/PDF report with separate image and text evidence | Template/rule-based reporting; not a diagnosis |
 
 The models are independent. Uploading a second scan does not fuse modalities or alter the first model's prediction. See the Phase 2 documentation for dataset, split, metric and model-specific caveats.
@@ -57,7 +57,7 @@ Phase 2 uses the Hugging Face checkpoint [`Umesh/biobert-finetuned-ncbi`](https:
 
 Clinical text is optional. Extracted context is reported separately and is **not passed into the image CNNs or used to change their probabilities**. Entity extraction does not reliably resolve negation, temporality or experiencer and must be reviewed.
 
-The repository includes the BioBERT adapter, tests, evaluation script, synthetic evaluation data and result files. The small evaluation results are engineering checks only. See [BioBERT integration results](2_Phase2_Multimodal_App/docs/biobert_integration_results.md) and the [engineering evaluation](docs/BIOBERT_EVALUATION.md).
+The repository includes the BioBERT adapter, tests, evaluation script, synthetic evaluation data and result files. The 12-case synthetic evaluation is an engineering check only: strict exact-phrase NER precision 56.52%, recall 100%, F1 72.22%; deterministic context-cue F1 95.83%. Manual explanation factual consistency was 16/24 (66.67%). See [BioBERT integration results](2_Phase2_Multimodal_App/docs/biobert_integration_results.md) and the [engineering evaluation](docs/BIOBERT_EVALUATION.md).
 
 ## Architecture at a glance
 
