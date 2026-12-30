@@ -2,9 +2,9 @@
 
 ## System
 
-**Name:** BlackboxMD  
-**Type:** Academic clinical decision-support research prototype  
-**Primary domain:** Medical imaging and clinical-text processing  
+**Name:** BlackBox MD  
+**Type:** Collaborative academic research prototype  
+**Primary domain:** Medical imaging, explainability and clinical-text processing  
 **Status:** In development; not clinically validated
 
 ## Intended use
@@ -13,17 +13,20 @@ The project is intended for academic research, software engineering, model exper
 
 It is not intended to diagnose, screen, triage, recommend treatment or replace a qualified healthcare professional.
 
-## Components discussed in the project
+## Applications and components
 
-- Specialist medical-image models for selected imaging modalities.
-- Grad-CAM-style image explanations.
-- BioBERT-based biomedical entity extraction from clinical text.
-- Context-cue extraction and structured reporting concepts.
+The repository contains two separate applications:
 
-The full multimodal design is a project direction. The presence of a component in this card does not certify that it is fully implemented, trained, evaluated or production-ready.
+- **Phase 1:** standalone four-class 2D lung CT classifier with Grad-CAM and report generation.
+- **Phase 2:** specialist chest X-ray, lung CT and cardiac MRI model paths; optional BioBERT disease-entity extraction and deterministic context cues; structured reporting; and an ultrasound upload workflow whose analysis model is still in development.
+
+The Phase 2 image models operate independently. There is no trained cross-modality fusion model. The presence of a component in this card does not certify that it is fully implemented, trained, evaluated or production-ready.
 
 ## Known limitations
 
+- The image models use limited datasets and have documented class-level weaknesses and possible data overlap.
+- The MRI model uses one 2D slice per patient and has weak reported performance.
+- The Phase 2 CT v3 model has low recall for large cell carcinoma.
 - Synthetic NLP evaluation is small and does not represent real-world clinical documentation.
 - Entity extraction can produce false positives and may miss relevant phrases.
 - Negation, temporality, experiencer and family-history attribution require further work.
@@ -40,11 +43,12 @@ The full multimodal design is a project direction. The presence of a component i
 | Spurious visual attention | Expert review and shortcut-learning checks |
 | Data exposure | De-identification, access controls, no patient data in Git |
 | Unsupported generated statement | Ground outputs in structured evidence and validate references |
+| Misleading confidence | Report model limitations and avoid interpreting probability as clinical certainty |
 
 ## Data and privacy
 
-Use synthetic or properly de-identified data only. Do not upload patient-identifiable information, medical reports, scans with burned-in identifiers, credentials or restricted datasets. Confirm dataset licences and redistribution rights before use.
+Use synthetic or properly de-identified data only. Do not upload patient-identifiable information, medical reports, scans with burned-in identifiers, credentials or restricted datasets. Phase 2 has no authentication and is intended for local research use only. Confirm dataset licences and redistribution rights before use.
 
 ## Licensing and data rights
 
-No repository-wide open-source licence is asserted by this model card. The project is collaborative; obtain approval from the relevant contributors and institution before redistributing code or assets. Third-party models and datasets remain subject to their own licences and terms.
+A root `LICENSE` file containing MIT License text is present in this repository, and the Phase 1 subproject has its own licence file. However, this repository combines collaborative project code, upstream-derived components, third-party models and datasets. The root licence must not be assumed to override separate upstream, dataset, model-checkpoint, institutional or contributor terms. Confirm ownership and redistribution permission with the relevant contributors and rights holders before reuse. No licence grants permission to redistribute restricted medical data or model assets.
