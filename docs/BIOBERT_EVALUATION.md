@@ -2,20 +2,25 @@
 
 ## Scope and evidence
 
-This document separates the available evidence into different experiments. They must not be combined into one BioBERT benchmark.
+The Phase 2 repository contains a small, manually authored, synthetic evaluation set of **12 clinical-text cases**. The evaluation script scores two separate tasks:
 
-The Phase 2 repository includes a 12-case synthetic evaluation bundle for the deterministic rule-based clinical-context cue extractor. It does **not** contain a full 12-case benchmark of the BioBERT checkpoint. A separate one-note BioBERT inference spot-check is documented in the Phase 2 integration report.
+1. Deterministic context-cue category extraction.
+2. BioBERT biomedical disease-entity recognition using the configured checkpoint.
 
-These are engineering checks on synthetic examples and a very small spot-check, not a clinical study, diagnostic-accuracy study, external validation or evidence of patient benefit.
+These results are engineering checks on synthetic notes. They are not a clinical study, diagnostic-accuracy study, external validation or evidence of patient benefit. The two tasks must not be merged into one benchmark.
+
+The machine-readable source is `2_Phase2_Multimodal_App/evaluation/results/evaluation_results.json`; the input notes and annotations are in `2_Phase2_Multimodal_App/evaluation/dataset/evaluation_dataset.json`.
 
 ## Model and task
 
 - Checkpoint: `Umesh/biobert-finetuned-ncbi`
 - Intended NLP role: biomedical disease-entity recognition from clinical text.
-- Context cues: deterministic rules for selected concepts such as symptoms, smoking/tobacco, family history, medication and comorbidity.
-- The NLP output complements image-derived evidence; it does not independently diagnose.
+- Context cues: deterministic rules for selected categories such as symptoms, smoking/tobacco, family history, medication and comorbidity.
+- The NLP output is intended to complement image-derived evidence, not independently diagnose.
 
-## Experiment A — Rule-based context cues
+The evaluation script states that NER metrics are computed only when the actual Transformers checkpoint loads and completes all cases; it does not use a mocked model for NER scoring.
+
+## Experiment A — Deterministic context cues
 
 The 12-case synthetic evaluation reported:
 
@@ -29,68 +34,84 @@ The 12-case synthetic evaluation reported:
 | F1 | 95.83% |
 | Exact-case accuracy | 83.33% (10/12) |
 | Missing-context rate | 8.00% |
+| Mean rule-only latency | 0.014917 ms |
+| Median rule-only latency | 0.014891 ms |
 
-These figures describe the rule-based cue extractor on this small synthetic set. They are not BioBERT entity-recognition metrics and should not be presented as such.
+The cue labels are **mention categories only**. They do not score whether a mention is positive or negated, current or historical, about the patient or a relative, or clinically true. Latency is measured by repeating the deterministic cue function 1,000 times per note; it excludes BioBERT, image inference, Grad-CAM, API and report generation.
 
-## Experiment B — BioBERT one-note spot-check
+## Experiment B — BioBERT disease NER
 
-One local inference spot-check reported:
+The actual checkpoint completed the 12 synthetic notes. Strict, case-insensitive exact-phrase matching after whitespace normalisation reported:
 
 | Metric | Result |
 |---|---:|
-| True positives | 2 |
-| False positives | 2 |
+| Cases | 12 |
+| True positives | 13 |
+| False positives | 10 |
 | False negatives | 0 |
-| Precision | 50.00% |
+| Precision | 56.52% |
 | Recall | 100.00% |
-| F1 | 66.67% |
+| F1 | 72.22% |
+| Mean per-case latency | 1,406.841 ms |
+| Median per-case latency | 66.851 ms |
 
-The reference note contained hypertension and lung cancer as gold disease entities. The model output also included cough and weight, which were counted as false positives for this disease-entity task.
+The first-case latency includes model initialisation/loading effects; the mean and median differ substantially. The timing is not a controlled cold-start/warm-start benchmark and should not be treated as a production latency guarantee.
 
-This is a single-note pilot only. It is too small to estimate general performance, and no confidence interval or population-level conclusion is justified.
+False positives included symptom or non-target spans such as cough, fatigue, weight, wheezing and breathlessness, as well as other extracted phrases. The strict scoring policy treats symptoms as not being gold disease entities. The zero false-negative count is specific to this small synthetic set and must not be generalised.
 
 ## Manual explanation review
 
-A manual review of 12 synthetic cases reported:
-- Relevance: 24/24 (100%).
-- Factual consistency: 16/24 (66.67%).
+A manual review of the 12 synthetic cases reported:
 
-The factual-consistency result is a significant limitation. Relevance alone is not sufficient for safe clinical explanations.
+| Dimension | Result |
+|---|---:|
+| Relevance | 24/24 (100%) |
+| Factual consistency | 16/24 (66.67%) |
 
-## Runtime
+The factual-consistency errors included negated or absent family-history/smoking mentions being represented as positive, and generic family-history cues being rendered as family history relevant to lung cancer. Relevance alone is not sufficient for safe clinical explanations.
 
-The evaluation materials report a mean of 0.023697 ms and median of 0.023675 ms for the rule-based cue extractor. This excludes BioBERT/model loading, NER inference, image-model inference and Grad-CAM. It must not be described as end-to-end latency.
+## Entity-to-image association
 
-No reliable full-pipeline BioBERT latency benchmark is claimed here.
+The evaluation marks association as **not measurable**. The implementation places the note's entities/context cues alongside each analysed study; it does not contain a semantic relation model linking a particular entity to a particular CNN class or Grad-CAM region. Do not report an association accuracy or claim that the NLP and image models have learned a fused relationship.
 
-## Known failure modes
+## Known failure modes and limitations
 
-1. Smoking and former-smoking patterns were not consistently detected.
-2. Negation was not reliably interpreted.
-3. Family-history mentions could be incorrectly attributed to the patient.
-4. Entity filtering could retain symptoms or incomplete spans as disease entities.
+1. Smoking and former-smoking patterns may be missed by deterministic rules.
+2. Negation is not reliably interpreted by mention-category cue detection.
+3. Family-history mentions can be incorrectly attributed to the patient or over-specifically tied to lung cancer.
+4. BioBERT may emit symptoms or incomplete/non-target spans as disease entities.
+5. Exact phrase matching is strict and may count legitimate boundary variants as errors.
+6. The 12 synthetic notes are not representative of real clinical documentation.
+7. No clinical diagnostic accuracy is evaluated.
 
 Biomedical entity recognition alone does not resolve assertion status, temporality or experiencer. A disease mention may refer to a relative, a ruled-out condition, a historical event or a differential diagnosis.
 
 ## Interpretation
 
-The small synthetic evaluation indicates that the rule-based cue extractor matched most expected cues in the tested cases. The separate BioBERT spot-check demonstrates both successful disease-entity extraction and false positives. The manual review also exposes factual-consistency problems.
+On this small synthetic set, the deterministic cue extractor achieved 95.83% F1 for mention-category matching, while BioBERT disease NER achieved 72.22% F1 under strict exact-phrase scoring. The manual review found factual-consistency issues despite full relevance scores. The system cannot reliably interpret negation and attribution, and entity-to-image association is not implemented.
 
-These results justify further error analysis and broader evaluation. They do not justify clinical deployment or claims of diagnostic performance.
+These results support further error analysis and broader evaluation. They do not justify clinical deployment or claims of diagnostic performance.
 
 ## Reproducibility and source locations
 
-The implementation and supporting artifacts are now included in this repository:
-
 - Adapter: `2_Phase2_Multimodal_App/nlp/biobert.py`
-- Tests: `2_Phase2_Multimodal_App/tests/test_biobert.py`
 - Evaluation script: `2_Phase2_Multimodal_App/scripts/evaluate_biobert.py`
-- Manual spot-check: `2_Phase2_Multimodal_App/test_biobert_manual.py`
+- Automated tests: `2_Phase2_Multimodal_App/tests/test_biobert.py`
+- Manual spot-check utility: `2_Phase2_Multimodal_App/test_biobert_manual.py`
 - Synthetic dataset: `2_Phase2_Multimodal_App/evaluation/dataset/evaluation_dataset.json`
-- Machine-readable results: `2_Phase2_Multimodal_App/evaluation/results/`
-- Implementation notes: `2_Phase2_Multimodal_App/docs/biobert_integration_results.md`
+- Evaluation output: `2_Phase2_Multimodal_App/evaluation/results/evaluation_results.json`
+- Manual explanation review: `2_Phase2_Multimodal_App/evaluation/results/manual_explanation_review.json`
+- Implementation report: `2_Phase2_Multimodal_App/docs/biobert_integration_results.md`
 
-The developer also reported local Phase 2 regression runs of 7 BioBERT tests, 24 reporting tests and 48 backend tests passing. These are local test results, not CI results. The tests do not substitute for a larger independently annotated NER benchmark.
+Run from `2_Phase2_Multimodal_App/` after installing requirements and enabling network access for the checkpoint if it is not cached:
+
+```powershell
+python scripts/evaluate_biobert.py
+```
+
+The script writes to `evaluation/results/evaluation_results.json` by default. Use `--skip-ner` only when intentionally evaluating the deterministic cue rules without running the actual NER checkpoint.
+
+The developer also reported local Windows regression runs of 7 BioBERT tests, 24 reporting tests and 48 backend tests passing. These are local software test results, not CI results or clinical evidence.
 
 ## Recommended next steps
 
